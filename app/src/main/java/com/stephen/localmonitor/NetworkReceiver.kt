@@ -19,14 +19,15 @@ class NetworkReceiver(private val listener: DataListener) {
         thread(start = true) {
             try {
                 val socket = DatagramSocket(port)
-                val buffer = ByteArray(65535) // UDP 数据包最大大小
+                val buffer = ByteArray(65535) // 预分配的缓冲区
                 val packet = DatagramPacket(buffer, buffer.size)
 
                 while (isReceiving) {
                     socket.receive(packet)
-                    // 使用 copyOfRange 避免数据不完整
-                    val receivedData = packet.data.copyOfRange(0, packet.length)
-                    listener.onDataReceived(receivedData, receivedData.size)
+                    val receivedLength = packet.length
+
+                    // 直接将缓冲区数据传递给监听器
+                    listener.onDataReceived(packet.data, receivedLength)
                 }
                 socket.close()
             } catch (e: Exception) {
