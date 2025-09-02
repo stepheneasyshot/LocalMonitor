@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "LocalMonitor"
 include(":app")
- 
+include(":cameramodule")
